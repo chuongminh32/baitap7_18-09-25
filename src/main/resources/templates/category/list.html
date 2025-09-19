@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<main layout:fragment="content">
+
+    <!-- Thanh tìm kiếm + thêm mới -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <form class="d-flex w-50" th:action="@{/categories}" method="get">
+            <input type="text" class="form-control me-2" name="keyword"
+                   th:value="${keyword}" placeholder="🔍 Tìm kiếm danh mục...">
+            <button class="btn btn-outline-light bg-primary text-white">Tìm</button>
+        </form>
+        <a th:href="@{/categories/add}" class="btn btn-success">
+            ➕ Thêm danh mục
+        </a>
+    </div>
+
+    <!-- Bảng danh mục -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h5 class="card-title mb-3">📋 Danh sách danh mục</h5>
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered align-middle text-center">
+                    <thead class="table-primary">
+                    <tr>
+                        <th style="width: 60px;">ID</th>
+                        <th style="width: 250px;">Tên danh mục</th>
+                        <th style="width: 120px;">Hình ảnh</th>
+                        <th style="width: 180px;">Hành động</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${categories.content}">
+                        <td th:text="${c.id}"></td>
+                        <td th:text="${c.categoryName}" class="text-start"></td>
+                        <td>
+                            <img th:src="${c.images}" alt="img"
+                                 style="width:80px; height:80px; object-fit:cover;"
+                                 class="rounded shadow-sm border">
+                        </td>
+                        <td>
+                            <a th:href="@{'/categories/edit/' + ${c.id}}"
+                               class="btn btn-warning btn-sm me-1">
+                                ✏ Sửa
+                            </a>
+                            <a th:href="@{'/categories/delete/' + ${c.id}}"
+                               onclick="return confirm('Bạn chắc chắn muốn xóa?')"
+                               class="btn btn-danger btn-sm">
+                                🗑 Xóa
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Phân trang -->
+            <nav th:if="${categories.totalPages > 1}">
+                <ul class="pagination justify-content-center mt-3">
+                    <li class="page-item" th:classappend="${!categories.hasPrevious()} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/categories(page=${categories.number - 1}, keyword=${keyword})}">
+                            « Trước
+                        </a>
+                    </li>
+
+                    <li class="page-item disabled">
+                        <span class="page-link"
+                              th:text="${categories.number + 1} + ' / ' + ${categories.totalPages}">
+                        </span>
+                    </li>
+
+                    <li class="page-item" th:classappend="${!categories.hasNext()} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/categories(page=${categories.number + 1}, keyword=${keyword})}">
+                            Sau »
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+</main>
+</html>
